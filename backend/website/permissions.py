@@ -16,6 +16,19 @@ class IsStaffMember(BasePermission):
         )
 
 
+class IsSuperuserMember(BasePermission):
+    """Hanya superuser terautentikasi yang dapat mengelola akun dan grup."""
+
+    message = "Akses ditolak. Hanya superuser yang dapat mengelola akun dan grup."
+
+    def has_permission(self, request, view) -> bool:
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_superuser
+        )
+
+
 class ReadOnlyOrStaff(BasePermission):
     """Siapa pun boleh membaca (GET/HEAD/OPTIONS); perubahan hanya oleh staf."""
 

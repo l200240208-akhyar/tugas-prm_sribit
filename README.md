@@ -224,4 +224,10 @@ Rujuk masing-masing file contoh:
 - `POST /api/auth/token/` & `POST /api/auth/token/refresh/` — Login JWT & refresh
 - `GET /api/kelola/me/` — Info akun staf aktif
 - `GET/POST/PATCH/DELETE /api/kelola/berita/` — CRUD berita termasuk draf & unggah gambar multipart
+- `GET/POST/PATCH/DELETE /api/kelola/agenda/`, `/api/kelola/layanan/`, `/api/kelola/pengurus/`, `/api/kelola/tautan/` — CRUD konten
+- `GET/POST /api/kelola/profil/` & `PATCH/PUT /api/kelola/profil/` — Baca, buat bila belum ada, atau ubah profil tunggal
 - `GET/PATCH/DELETE /api/kelola/pesan/` & `POST /api/kelola/pesan/<id>/tandai-dibaca/` — Baca pesan, tandai sudah dibaca, dan hapus pesan (isi pesan tidak bisa diubah/dibuat)
+
+### Superuser
+- `GET/POST/PATCH/DELETE /api/kelola/pengguna/` & `/api/kelola/grup/` — CRUD akun dan grup
+- `GET /api/kelola/izin/` — Daftar izin untuk menetapkan izin ke grup

@@ -18,7 +18,7 @@ export default async function KontakPage() {
   const email = profil?.email || EMAIL_SEKRETARIAT;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-widest text-accent">
           Hubungi Kami
@@ -38,7 +38,7 @@ export default async function KontakPage() {
         </div>
       )}
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-12">
+      <div className="mt-8 grid items-start gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
         {/* Informasi Sekretariat */}
         <aside className="space-y-5 lg:col-span-5">
           <div className="rounded-2xl bg-primary p-6 text-white shadow-sm sm:p-8">
@@ -112,8 +112,9 @@ export default async function KontakPage() {
             </div>
             <iframe
               title="Peta lokasi sekretariat PRM Sribit di Sendang, Desa Sribit"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=110.6755%2C-7.6325%2C110.6835%2C-7.6265&layer=mapnik&marker=-7.629538%2C110.679484"
-              className="h-56 w-full border-0 sm:h-64"
+              src="https://maps.google.com/maps?q=-7.629538%2C110.679484&z=15&output=embed"
+              className="block h-60 w-full max-w-full border-0 sm:h-64"
+              style={{ width: "100%" }}
               loading="lazy"
             />
             <div className="flex flex-col gap-4 border-t border-border bg-canvas/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -153,7 +154,7 @@ export default async function KontakPage() {
         </aside>
 
         {/* Formulir Kontak */}
-        <section className="rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
+        <section className="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-8 lg:col-span-7">
           <h2 className="font-serif text-xl font-bold text-ink">Kirim Pesan</h2>
           <p className="mt-1 text-sm text-ink-muted">
             Semua kolom bertanda bintang (<span className="text-red-500">*</span>) wajib diisi.

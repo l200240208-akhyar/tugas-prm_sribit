@@ -123,7 +123,7 @@ export default function KontakForm() {
             onChange={handleChange}
             placeholder="Contoh: Ahmad Fauzi"
             aria-invalid={Boolean(errors.nama)}
-            className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 ${
+            className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 sm:text-sm ${
               errors.nama
                 ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                 : "border-border focus:border-primary focus:ring-primary/15"
@@ -144,7 +144,7 @@ export default function KontakForm() {
             onChange={handleChange}
             placeholder="nama@contoh.com"
             aria-invalid={Boolean(errors.email)}
-            className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 ${
+            className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 sm:text-sm ${
               errors.email
                 ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                 : "border-border focus:border-primary focus:ring-primary/15"
@@ -166,7 +166,7 @@ export default function KontakForm() {
           onChange={handleChange}
           placeholder="Contoh: Informasi Jadwal Pengajian Rutin"
           aria-invalid={Boolean(errors.subjek)}
-          className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 sm:text-sm ${
             errors.subjek
               ? "border-red-400 focus:border-red-500 focus:ring-red-100"
               : "border-border focus:border-primary focus:ring-primary/15"
@@ -187,7 +187,7 @@ export default function KontakForm() {
           onChange={handleChange}
           placeholder="Tuliskan pesan, pertanyaan, atau saran Anda (minimal 20 karakter)..."
           aria-invalid={Boolean(errors.pesan)}
-          className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-muted/60 focus:outline-none focus:ring-2 sm:text-sm ${
             errors.pesan
               ? "border-red-400 focus:border-red-500 focus:ring-red-100"
               : "border-border focus:border-primary focus:ring-primary/15"

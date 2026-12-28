@@ -1,10 +1,14 @@
 "use client";
 
 import {
+  Building2,
+  CalendarDays,
   AlertCircle,
+  BriefcaseBusiness,
   CheckCircle2,
   Eye,
   ImagePlus,
+  Link2,
   Loader2,
   LogOut,
   Mail,
@@ -12,7 +16,10 @@ import {
   Newspaper,
   Pencil,
   Plus,
+  Shield,
   Trash2,
+  UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +27,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api";
 import { authFetch, clearTokens, getAccessToken } from "@/lib/auth";
+import KelolaResource from "@/components/KelolaResource";
 import {
   formatDateTimeLocalInput,
   formatTanggalIndonesia,
@@ -34,6 +42,32 @@ const EMPTY_FORM = {
   tanggal_terbit: formatDateTimeLocalInput(),
   gambar_sampul: null,
 };
+
+const RESOURCE_GROUPS = [
+  {
+    label: "Konten Website",
+    items: [
+      { id: "berita", label: "Berita", icon: Newspaper },
+      { id: "agenda", label: "Agenda", icon: CalendarDays },
+      { id: "layanan", label: "Layanan / Program", icon: BriefcaseBusiness },
+      { id: "pengurus", label: "Pengurus", icon: UsersRound },
+      { id: "profil", label: "Profil Organisasi", icon: Building2 },
+      { id: "tautan", label: "Tautan Terkait", icon: Link2 },
+    ],
+  },
+  {
+    label: "Komunikasi",
+    items: [{ id: "pesan", label: "Pesan Masuk", icon: Mail }],
+  },
+  {
+    label: "Akun & Otorisasi",
+    superuserOnly: true,
+    items: [
+      { id: "pengguna", label: "Pengguna", icon: UserRound },
+      { id: "grup", label: "Grup & Izin", icon: Shield },
+    ],
+  },
+];
 
 export default function KelolaClient() {
   const router = useRouter();
@@ -391,51 +425,81 @@ export default function KelolaClient() {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex rounded-xl border border-border bg-white p-1 shadow-sm">
-          <button
-            type="button"
-            onClick={() => setTab("berita")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === "berita"
-                ? "bg-primary text-white"
-                : "text-ink-muted hover:text-ink"
-            }`}
-          >
-            <Newspaper className="h-4 w-4" aria-hidden="true" />
-            <span>Berita ({beritaList.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("pesan")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === "pesan"
-                ? "bg-primary text-white"
-                : "text-ink-muted hover:text-ink"
-            }`}
-          >
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            <span>Pesan Masuk ({pesanList.length})</span>
-            {unreadCount > 0 && (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-primary-dark">
-                {unreadCount}
-              </span>
+      <div className="mt-8 grid min-w-0 gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <nav
+          aria-label="Menu pengelolaan"
+          className="min-w-0 rounded-2xl border border-border bg-white p-2 shadow-sm lg:sticky lg:top-24 lg:self-start lg:p-3"
+        >
+          <div className="flex gap-2 overflow-x-auto lg:block lg:overflow-visible">
+            {RESOURCE_GROUPS.filter((group) => !group.superuserOnly || staff?.is_superuser).map(
+              (group) => (
+                <div key={group.label} className="shrink-0 lg:mb-5 lg:last:mb-0">
+                  <p className="hidden px-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted lg:block">
+                    {group.label}
+                  </p>
+                  <div className="flex gap-1 lg:mt-2 lg:flex-col">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const count =
+                        item.id === "berita"
+                          ? beritaList.length
+                          : item.id === "pesan"
+                            ? pesanList.length
+                            : null;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setTab(item.id)}
+                          aria-pressed={tab === item.id}
+                          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors lg:w-full ${
+                            tab === item.id
+                              ? "bg-primary text-white"
+                              : "text-ink-muted hover:bg-canvas hover:text-ink"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{item.label}{count === null ? "" : ` (${count})`}</span>
+                          {item.id === "pesan" && unreadCount > 0 && (
+                            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-primary-dark">
+                              {unreadCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ),
             )}
-          </button>
-        </div>
+          </div>
+        </nav>
 
-        {tab === "berita" && (
-          <button
-            type="button"
-            onClick={openCreateForm}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-light"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Tambah Berita</span>
-          </button>
-        )}
-      </div>
+        <div className="min-w-0">
+          {(tab === "berita" || tab === "pesan") && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-xl font-bold text-ink">
+                  {tab === "berita" ? "Berita" : "Pesan Masuk"}
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {tab === "berita"
+                    ? "Tambah, ubah, dan hapus berita website."
+                    : "Baca pesan masyarakat dan tandai statusnya."}
+                </p>
+              </div>
+              {tab === "berita" && (
+                <button
+                  type="button"
+                  onClick={openCreateForm}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-light"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Tambah Berita</span>
+                </button>
+              )}
+            </div>
+          )}
 
       {/* Konten Tab Berita */}
       {tab === "berita" && (
@@ -669,8 +733,17 @@ export default function KelolaClient() {
         </section>
       )}
 
+      {tab !== "berita" && tab !== "pesan" && (
+        <KelolaResource
+          key={tab}
+          resourceId={tab}
+          staff={staff}
+          onUnauthorized={redirectToLogin}
+        />
+      )}
+
       {/* Modal Tambah / Ubah Berita */}
-      {showForm && (
+      {tab === "berita" && showForm && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
           role="dialog"
@@ -812,6 +885,8 @@ export default function KelolaClient() {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

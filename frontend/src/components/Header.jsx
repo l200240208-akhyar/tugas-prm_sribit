@@ -49,14 +49,14 @@ export default function Header({ namaSingkat, organisasiInduk }) {
         </Link>
 
         {/* Desktop navigation */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-2 py-2 text-xs font-medium transition-colors lg:px-3 lg:text-sm ${
                   active
                     ? "bg-primary/10 text-primary"
                     : "text-ink-muted hover:bg-canvas hover:text-ink"
@@ -68,7 +68,7 @@ export default function Header({ namaSingkat, organisasiInduk }) {
           })}
           <Link
             href="/kelola"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-light"
+            className="ml-1 inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-primary-light lg:ml-2 lg:gap-1.5 lg:px-3.5 lg:text-sm"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             <span>Pengurus</span>

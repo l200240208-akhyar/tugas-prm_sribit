@@ -4,6 +4,7 @@ from datetime import timedelta
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
@@ -120,6 +121,13 @@ class PRMSribitAPITests(APITestCase):
             email="pengurus@example.com",
             password="PasswordKuat123!",
             is_staff=True,
+        )
+        self.superuser = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="AdminKuat123!",
+            is_staff=True,
+            is_superuser=True,
         )
         self.regular_user = User.objects.create_user(
             username="warga",
@@ -307,3 +315,141 @@ class PRMSribitAPITests(APITestCase):
         res_deleted = self.client.delete(reverse("kelola-pesan-detail", kwargs={"pk": pesan.pk}))
         self.assertEqual(res_deleted.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(PesanMasuk.objects.filter(pk=pesan.pk).exists())
+
+    def test_staff_can_manage_agenda_layanan_pengurus_and_links(self):
+        routes = [
+            (
+                "kelola-agenda",
+                {
+                    "nama_kegiatan": "Pengajian Bulanan",
+                    "waktu_mulai": (timezone.now() + timedelta(days=8)).isoformat(),
+                    "tempat": "Balai Desa Sribit",
+                    "keterangan": "Pengajian warga dan keluarga.",
+                },
+                {"tempat": "Masjid Sribit"},
+            ),
+            (
+                "kelola-layanan",
+                {
+                    "nama": "Layanan Ambulan",
+                    "ringkasan": "Layanan transportasi kesehatan untuk warga.",
+                    "deskripsi": "Informasi lengkap tentang layanan kesehatan warga.",
+                    "urutan": 2,
+                },
+                {"urutan": 3},
+            ),
+            (
+                "kelola-pengurus",
+                {
+                    "nama": "Ahmad Pengurus",
+                    "jabatan": "Sekretaris",
+                    "bidang": "Pimpinan Harian",
+                    "periode": "2022-2027",
+                    "urutan": 2,
+                },
+                {"jabatan": "Wakil Sekretaris"},
+            ),
+            (
+                "kelola-tautan",
+                {
+                    "nama": "PWM Jawa Tengah",
+                    "url": "https://pwmjateng.com/",
+                    "urutan": 2,
+                },
+                {"urutan": 3},
+            ),
+        ]
+        staff_token = self._get_token("pengurus", "PasswordKuat123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {staff_token}")
+
+        for route, payload, changes in routes:
+            with self.subTest(route=route):
+                created = self.client.post(reverse(f"{route}-list"), payload, format="json")
+                self.assertEqual(created.status_code, status.HTTP_201_CREATED)
+                detail_url = reverse(
+                    f"{route}-detail",
+                    kwargs={"pk": created.data["id"]},
+                )
+                updated = self.client.patch(detail_url, changes, format="json")
+                self.assertEqual(updated.status_code, status.HTTP_200_OK)
+                for field, value in changes.items():
+                    self.assertEqual(updated.data[field], value)
+                deleted = self.client.delete(detail_url)
+                self.assertEqual(deleted.status_code, status.HTTP_204_NO_CONTENT)
+
+        regular_token = self._get_token("warga", "PasswordKuat123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {regular_token}")
+        forbidden = self.client.post(
+            reverse("kelola-agenda-list"),
+            routes[0][1],
+            format="json",
+        )
+        self.assertEqual(forbidden.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_staff_can_update_single_organization_profile(self):
+        staff_token = self._get_token("pengurus", "PasswordKuat123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {staff_token}")
+
+        updated = self.client.patch(
+            reverse("kelola-profil"),
+            {"tagline": "Dakwah berkemajuan untuk seluruh warga."},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            updated.data["tagline"],
+            "Dakwah berkemajuan untuk seluruh warga.",
+        )
+
+        duplicate = self.client.post(
+            reverse("kelola-profil"),
+            {"nama": "Profil Duplikat"},
+            format="json",
+        )
+        self.assertEqual(duplicate.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(Profil.objects.count(), 1)
+
+    def test_superuser_can_manage_groups_and_users(self):
+        self.client.credentials()
+        staff_token = self._get_token("pengurus", "PasswordKuat123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {staff_token}")
+        forbidden = self.client.get(reverse("kelola-pengguna-list"))
+        self.assertEqual(forbidden.status_code, status.HTTP_403_FORBIDDEN)
+
+        superuser_token = self._get_token("admin", "AdminKuat123!")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {superuser_token}")
+        permission = Permission.objects.order_by("id").first()
+        created_group = self.client.post(
+            reverse("kelola-grup-list"),
+            {"name": "Editor Konten", "permissions": [permission.pk]},
+            format="json",
+        )
+        self.assertEqual(created_group.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(created_group.data["permissions"], [permission.pk])
+
+        created_user = self.client.post(
+            reverse("kelola-pengguna-list"),
+            {
+                "username": "editor",
+                "email": "editor@example.com",
+                "first_name": "Editor",
+                "last_name": "Sribit",
+                "password": "River-Strong-2026!",
+                "is_active": True,
+                "is_staff": False,
+                "is_superuser": False,
+                "groups": [created_group.data["id"]],
+            },
+            format="json",
+        )
+        self.assertEqual(created_user.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn("password", created_user.data)
+        editor = User.objects.get(username="editor")
+        self.assertTrue(editor.check_password("River-Strong-2026!"))
+        self.assertEqual(list(editor.groups.values_list("id", flat=True)), [created_group.data["id"]])
+
+        self_delete = self.client.delete(
+            reverse("kelola-pengguna-detail", kwargs={"pk": self.superuser.pk})
+        )
+        self.assertEqual(self_delete.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(User.objects.filter(pk=self.superuser.pk).exists())
