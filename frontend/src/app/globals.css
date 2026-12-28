@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: #0a4d3c;
+  --color-primary-light: #0f6b53;
+  --color-primary-dark: #07382b;
+  --color-accent: #d4a024;
+  --color-accent-light: #e5b84b;
+  --color-accent-soft: #f7eed6;
+  --color-canvas: #f6f8f6;
+  --color-surface: #ffffff;
+  --color-ink: #11221c;
+  --color-ink-muted: #4e625b;
+  --color-border: #dbe3dd;
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-merriweather), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Pola titik halus untuk hero / aksen */
+.pattern-grid {
+  background-image: radial-gradient(rgba(212, 160, 36, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Gaya paragraf artikel */
+.article-body p + p {
+  margin-top: 1.15rem;
+}

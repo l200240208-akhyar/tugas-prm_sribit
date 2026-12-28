@@ -1,0 +1,24 @@
+[project]
+name = "prm-sribit-backend"
+version = "0.1.0"
+description = "Backend REST API Django + DRF untuk Website Pimpinan Ranting Muhammadiyah (PRM) Sribit"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.35.0",
+    "dj-database-url>=2.3.0",
+    "django>=6.0",
+    "django-cors-headers>=4.7.0",
+    "django-storages[s3]>=1.14.4",
+    "djangorestframework>=3.17.0",
+    "djangorestframework-simplejwt>=5.5.0",
+    "drf-spectacular>=0.28.0",
+    "gunicorn>=23.0.0",
+    "pillow>=11.0.0",
+    "psycopg[binary]>=3.2.0",
+    "python-dotenv>=1.0.1",
+    "whitenoise>=6.8.0",
+]
+
+[tool.uv]
+package = false
